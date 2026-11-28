@@ -31,7 +31,7 @@ values
     'cafe-duplo', 'Café Duplo',
     'Depois de levar dano, o Tung Tung corre mais rápido por alguns segundos.',
     'passivo', 'comum',
-    '{"trigger": "levar-dano", "speedMultiplier": 1.05, "boostSpeedMultiplier": 1.4, "boostDurationMs": 3000}',
+    '{"trigger": "levar-dano", "speedMultiplier": 1.15, "boostSpeedMultiplier": 1.4, "boostDurationMs": 3000}',
     '["tesouro"]', null,
     '/sprites/items/cafe-duplo/cafe-duplo.png', '/sprites/items/cafe-duplo/cafe-duplo-icone.png'
   ),

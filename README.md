@@ -82,7 +82,7 @@ Unidades:
 
 - **vida (`health`):** pontos. O valor de referência deste catálogo é o golpe básico do bastão tirar 3, então vida 9 são 3 golpes. O TBOTT_web ainda não tem dano de golpe;
 - **dano (`damage`):** meios corações, como no TBOTT_web (1 = meio coração, 2 = um coração; o Tung Tung tem 6);
-- **velocidade (`speed`):** unidades da sala por segundo, como no TBOTT_web (o Tung Tung anda a 260).
+- **velocidade (`speed`):** unidades da sala por segundo, como no TBOTT_web (o Tung Tung anda a 330).
 
 Como mudar, sempre terminando com `npm run db:seed`:
 
