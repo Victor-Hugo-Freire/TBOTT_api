@@ -18,16 +18,16 @@ const errorResponse = (description, example) => ({
 // Um registro de cada lista, só para a documentação mostrar o formato.
 const catalogExample = {
   items: [{
-    id: 'tiramisu',
-    name: 'Tiramisu',
+    id: 'achocolatado',
+    name: 'Achocolatado',
     description: 'Cada golpe que acerta deixa o golpe e o passo mais rápidos por alguns segundos.',
     type: 'passivo',
     rarity: 'incomum',
     effect: { trigger: 'golpe-acerta', attackSpeedBonus: 0.25, moveSpeedMultiplier: 1.2, bonusDurationMs: 2000 },
     roomTypes: ['loja'],
     price: 15,
-    spritePath: '/sprites/items/tiramisu/tiramisu.png',
-    iconPath: '/sprites/items/tiramisu/tiramisu-icone.png'
+    spritePath: '/sprites/items/achocolatado/achocolatado.png',
+    iconPath: '/sprites/items/achocolatado/achocolatado-icone.png'
   }],
   enemies: [{
     id: 'pistacchio-sputacchio',

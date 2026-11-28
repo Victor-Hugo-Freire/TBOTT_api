@@ -84,25 +84,26 @@ describe('GET /api/catalog', () => {
     assert.equal(response.status, 200);
     assert.deepEqual(Object.keys(catalog).sort(), ['bosses', 'enemies', 'items']);
     assert.equal(catalog.items.length, 12);
+    assert.deepEqual(catalog.items.filter((item) => ['tiramisu', 'palitos-de-pao'].includes(item.id)), [], 'os ids antigos não existem mais');
     assert.equal(catalog.enemies.length, 10);
     assert.equal(catalog.bosses.length, 8);
   });
 
   test('item: campos em camelCase, efeito e salas já como objeto e lista', async () => {
     const { items } = await (await getCatalog(cookies)).json();
-    const tiramisu = items.find((item) => item.id === 'tiramisu');
+    const achocolatado = items.find((item) => item.id === 'achocolatado');
 
-    assert.deepEqual(tiramisu, {
-      id: 'tiramisu',
-      name: 'Tiramisu',
+    assert.deepEqual(achocolatado, {
+      id: 'achocolatado',
+      name: 'Achocolatado',
       description: 'Cada golpe que acerta deixa o golpe e o passo mais rápidos por alguns segundos.',
       type: 'passivo',
       rarity: 'incomum',
       effect: { trigger: 'golpe-acerta', attackSpeedBonus: 0.25, moveSpeedMultiplier: 1.2, bonusDurationMs: 2000 },
       roomTypes: ['loja'],
       price: 15,
-      spritePath: '/sprites/items/tiramisu/tiramisu.png',
-      iconPath: '/sprites/items/tiramisu/tiramisu-icone.png'
+      spritePath: '/sprites/items/achocolatado/achocolatado.png',
+      iconPath: '/sprites/items/achocolatado/achocolatado-icone.png'
     });
   });
 

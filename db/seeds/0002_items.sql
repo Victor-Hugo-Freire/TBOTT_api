@@ -17,13 +17,19 @@
 --   - multiplicadores e chances são frações (1.4 = 40% a mais; 0.1 = 10%).
 -- Os efeitos estão no TBOTT_web (src/utils/itemEffects.js), que lê estes números. Ajustes de 2026-11-21
 -- (decisões do Victor): Parmesão solta as lascas em todo golpe e elas voam até um inimigo, um obstáculo ou a
--- parede (sem alcance); a poça da Concha nasce nos pés do inimigo atingido; o Tiramisu acelera golpe e passo a
+-- parede (sem alcance); a poça da Concha nasce nos pés do inimigo atingido; o Achocolatado (antes Tiramisu) acelera golpe e passo a
 -- cada acerto e custa 15 grãos; o frenesi do Dente tem teto (maxAttackSpeedBonus).
 -- Efeitos secundários do efeitos.md, sempre ativos enquanto o jogador tem o item (2026-11-21):
 --   Muçarela maxHealthBonus (+1 coração, que já vem cheio), Batuta invincibilityBonusMs, Elixir speedMultiplier e
 --   attackSpeedBonus (golpe de 630 para 567 ms) e Concha attackAreaMultiplier (caixa do golpe 30% maior, para a
 --   frente; o efeitos.md dizia 1,15, que quase não aparecia).
 -- Muçarela restunDelayMs (2026-11-21, com os inimigos): o mesmo inimigo só é preso de novo depois desse tempo.
+-- Renomeados em 2026-11-28 (só nome, id e imagem; o efeito e o preço são os mesmos): o Tiramisu virou o Achocolatado e os Palitos
+-- de Pão viraram os Estalinhos. Como este seed só insere e atualiza, o delete logo abaixo tira os itens com os ids antigos.
+-- Nenhuma tabela aponta para public.items (a partida guarda os itens só no progresso, como texto), então apagar é seguro.
+-- Café Duplo speedMultiplier 1,05 -> 1,15 (2026-11-28, junto com o andar a 330 u/s).
+
+delete from public.items where id in ('tiramisu', 'palitos-de-pao');
 
 insert into public.items (id, name, description, type, rarity, effect, room_types, price, sprite_path, icon_path)
 values
@@ -52,12 +58,12 @@ values
     '/sprites/items/concha-longa/concha-longa.png', '/sprites/items/concha-longa/concha-longa-icone.png'
   ),
   (
-    'palitos-de-pao', 'Palitos de Pão',
+    'estalinhos', 'Estalinhos',
     'O quarto golpe sai mais rápido e empurra os inimigos próximos.',
     'passivo', 'comum',
     '{"trigger": "quarto-golpe", "attackSpeedBonus": 0.4, "pushRange": 60}',
     '["tesouro"]', null,
-    '/sprites/items/palitos-de-pao/palitos-de-pao.png', '/sprites/items/palitos-de-pao/palitos-de-pao-icone.png'
+    '/sprites/items/estalinhos/estalinhos.png', '/sprites/items/estalinhos/estalinhos-icone.png'
   ),
   (
     'mucarela', 'Muçarela',
@@ -68,12 +74,12 @@ values
     '/sprites/items/mucarela/mucarela.png', '/sprites/items/mucarela/mucarela-icone.png'
   ),
   (
-    'tiramisu', 'Tiramisu',
+    'achocolatado', 'Achocolatado',
     'Cada golpe que acerta deixa o golpe e o passo mais rápidos por alguns segundos.',
     'passivo', 'incomum',
     '{"trigger": "golpe-acerta", "attackSpeedBonus": 0.25, "moveSpeedMultiplier": 1.2, "bonusDurationMs": 2000}',
     '["loja"]', 15,
-    '/sprites/items/tiramisu/tiramisu.png', '/sprites/items/tiramisu/tiramisu-icone.png'
+    '/sprites/items/achocolatado/achocolatado.png', '/sprites/items/achocolatado/achocolatado-icone.png'
   ),
   (
     'rolo-de-bronze', 'Rolo de Bronze',
