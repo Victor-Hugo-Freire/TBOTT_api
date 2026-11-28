@@ -28,6 +28,8 @@
 -- de Pão viraram os Estalinhos. Como este seed só insere e atualiza, o delete logo abaixo tira os itens com os ids antigos.
 -- Nenhuma tabela aponta para public.items (a partida guarda os itens só no progresso, como texto), então apagar é seguro.
 -- Café Duplo speedMultiplier 1,05 -> 1,15 (2026-11-28, junto com o andar a 330 u/s).
+-- Leva A (2026-11-28): 7 itens novos na Sala do Tesouro (Bambolê, Estilingue, Tênis de Mola, Marmita, Macarrão de Piscina,
+-- Dicionário e Lupa). Os nomes das chaves do effect são lidos por TBOTT_web/src/utils/itemEffects.js.
 
 delete from public.items where id in ('tiramisu', 'palitos-de-pao');
 
@@ -128,6 +130,62 @@ values
     '{"trigger": "terceiro-golpe-seguido", "extraDamage": 2, "chainTargets": 2, "chainRange": 120, "chainDamage": 1, "speedMultiplier": 1.1, "attackSpeedBonus": 0.11}',
     '["adega"]', null,
     '/sprites/items/elixir-eletrico/elixir-eletrico.png', '/sprites/items/elixir-eletrico/elixir-eletrico-icone.png'
+  ),
+  (
+    'bambole', 'Bambolê',
+    'O golpe vira um giro que acerta todos em volta, com menos dano e um pouco mais devagar.',
+    'passivo', 'incomum',
+    '{"trigger": "golpe", "spinRange": 110, "spinDamageMultiplier": 0.7, "attackSpeedBonus": -0.15}',
+    '["tesouro"]', null,
+    '/sprites/items/bambole/bambole.png', '/sprites/items/bambole/bambole-icone.png'
+  ),
+  (
+    'estilingue', 'Estilingue',
+    'A cada terceiro golpe, solta uma pedra que quica duas vezes nas paredes e nos obstáculos.',
+    'passivo', 'comum',
+    '{"trigger": "terceiro-golpe", "everySwings": 3, "stoneDamage": 2, "stoneBounces": 2}',
+    '["tesouro"]', null,
+    '/sprites/items/estilingue/estilingue.png', '/sprites/items/estilingue/estilingue-icone.png'
+  ),
+  (
+    'tenis-de-mola', 'Tênis de Mola',
+    'Anda mais rápido e não sente piso grudento, esteira nem líquido escorregadio.',
+    'passivo', 'comum',
+    '{"trigger": "passivo", "speedMultiplier": 1.2, "ignoresFloor": true}',
+    '["tesouro"]', null,
+    '/sprites/items/tenis-de-mola/tenis-de-mola.png', '/sprites/items/tenis-de-mola/tenis-de-mola-icone.png'
+  ),
+  (
+    'marmita', 'Marmita',
+    'Dá mais um coração de vida máxima e enche toda a vida na hora.',
+    'passivo', 'incomum',
+    '{"trigger": "pegar", "maxHealthBonus": 2, "healFull": true}',
+    '["tesouro"]', null,
+    '/sprites/items/marmita/marmita.png', '/sprites/items/marmita/marmita-icone.png'
+  ),
+  (
+    'macarrao-de-piscina', 'Macarrão de Piscina',
+    'O golpe fica muito mais rápido, mas o dano cai pela metade.',
+    'passivo', 'incomum',
+    '{"trigger": "passivo", "attackSpeedBonus": 0.8, "damageMultiplier": 0.5}',
+    '["tesouro"]', null,
+    '/sprites/items/macarrao-de-piscina/macarrao-de-piscina.png', '/sprites/items/macarrao-de-piscina/macarrao-de-piscina-icone.png'
+  ),
+  (
+    'dicionario', 'Dicionário',
+    'Mais dano a cada golpe e um empurrão curto, mas o golpe fica mais lento.',
+    'passivo', 'comum',
+    '{"trigger": "golpe-acerta", "damageBonus": 1.5, "attackSpeedBonus": -0.2, "pushDistance": 30}',
+    '["tesouro"]', null,
+    '/sprites/items/dicionario/dicionario.png', '/sprites/items/dicionario/dicionario-icone.png'
+  ),
+  (
+    'lupa', 'Lupa',
+    'Alguns golpes são críticos e causam dano muito maior.',
+    'passivo', 'comum',
+    '{"trigger": "golpe-acerta", "critChance": 0.15, "critMultiplier": 2.5}',
+    '["tesouro"]', null,
+    '/sprites/items/lupa/lupa.png', '/sprites/items/lupa/lupa-icone.png'
   )
 on conflict (id) do update
 set

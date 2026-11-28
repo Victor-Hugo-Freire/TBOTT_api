@@ -83,10 +83,26 @@ describe('GET /api/catalog', () => {
 
     assert.equal(response.status, 200);
     assert.deepEqual(Object.keys(catalog).sort(), ['bosses', 'enemies', 'items']);
-    assert.equal(catalog.items.length, 12);
+    assert.equal(catalog.items.length, 19);
     assert.deepEqual(catalog.items.filter((item) => ['tiramisu', 'palitos-de-pao'].includes(item.id)), [], 'os ids antigos não existem mais');
     assert.equal(catalog.enemies.length, 10);
     assert.equal(catalog.bosses.length, 8);
+  });
+
+  test('a leva do Tesouro (2026-11-28) chega com o efeito em objeto e a sala certa', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const novos = ['bambole', 'estilingue', 'tenis-de-mola', 'marmita', 'macarrao-de-piscina', 'dicionario', 'lupa'];
+
+    for (const id of novos) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['tesouro'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.price, null, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.deepEqual(items.find((one) => one.id === 'marmita').effect, { trigger: 'pegar', maxHealthBonus: 2, healFull: true });
+    assert.equal(items.filter((one) => one.roomTypes.includes('tesouro')).length, 12);
   });
 
   test('item: campos em camelCase, efeito e salas já como objeto e lista', async () => {
