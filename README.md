@@ -302,7 +302,7 @@ Todas as mensagens são JSON com o campo `t`. O servidor **nunca** aceita id de 
 | `lobby:pick`       | qualquer jogador      | `characterId` (conferido no banco: o personagem precisa estar liberado)                      |
 | `lobby:start`      | host                  | nenhum (exige os dois conectados e com personagem)                                           |
 | `game:init`        | host                  | `fixed`, `floor`, `state` (textos), `elapsedMs`                                              |
-| `game:state`       | host                  | `tick`, `elapsedMs`, `state`, `floor?`, `fixed?`, `events?`                                  |
+| `game:state`       | host                  | `tick`, `elapsedMs`, `state`, `floor?`, `fixed?`, `ack?` (último `seq` de `game:input` recebido: mede o ping), `events?` |
 | `game:input`       | convidado             | `seq`, `movement { x, y }` (-1 a 1), `attackDirection` (`up`, `down`, `left`, `right`, `null`) |
 | `game:end`         | host                  | `result` (`victory` ou `defeat`), `elapsedMs`                                                |
 | `room:leave`       | qualquer jogador      | nenhum                                                                                       |

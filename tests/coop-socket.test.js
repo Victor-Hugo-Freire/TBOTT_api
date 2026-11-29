@@ -412,9 +412,9 @@ describe('sala de espera, início da partida e relay nos dois sentidos', () => {
     anaSocket.send(init);
     assert.deepEqual(await betoSocket.next('game:init'), init);
 
-    anaSocket.send({ t: 'game:state', tick: 7, elapsedMs: 233, state: '{"health":6}', floor: null, events: [{ sound: 'golpe' }] });
+    anaSocket.send({ t: 'game:state', tick: 7, elapsedMs: 233, state: '{"health":6}', floor: null, ack: 4, events: [{ sound: 'golpe' }] });
     assert.deepEqual(await betoSocket.next('game:state'), {
-      t: 'game:state', tick: 7, elapsedMs: 233, state: '{"health":6}', floor: null, events: [{ sound: 'golpe' }]
+      t: 'game:state', tick: 7, elapsedMs: 233, state: '{"health":6}', floor: null, ack: 4, events: [{ sound: 'golpe' }]
     });
 
     // convidado -> host: o servidor acrescenta o slot de quem mandou

@@ -27,6 +27,8 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
     state: gameText,
     floor: gameText.nullable().optional(),
     fixed: gameText.nullable().optional(),
+    // Último seq de game:input que o host recebeu do convidado: o convidado mede o ping com ele
+    ack: z.number().int().min(0).optional(),
     events: z.array(z.unknown()).max(500).optional()
   }),
   // Convidado: as teclas
