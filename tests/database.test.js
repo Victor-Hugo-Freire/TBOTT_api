@@ -128,7 +128,7 @@ describe('migrações e seed', () => {
     const enemies = await db.query('select count(*)::int as total from public.enemies', []);
     const bosses = await db.query('select count(*)::int as total from public.bosses', []);
 
-    assert.equal(items.rows[0].total, 19);
+    assert.equal(items.rows[0].total, 25);
     assert.equal(enemies.rows[0].total, 10);
     assert.equal(bosses.rows[0].total, 8);
   });
@@ -150,7 +150,7 @@ describe('migrações e seed', () => {
     const total = await db.query('select count(*)::int as total from public.items', []);
     assert.deepEqual(old.rows, []);
     assert.deepEqual(renamed.rows.map((row) => row.id), ['achocolatado', 'estalinhos']);
-    assert.equal(total.rows[0].total, 19);
+    assert.equal(total.rows[0].total, 25);
   });
 
   test('o seed restaura um número do catálogo alterado à mão (rebalancear é mudar o seed)', async () => {
@@ -435,7 +435,7 @@ describe('segurança (RLS e privilégios pela Data API)', () => {
       const enemies = await db.query('select id from public.enemies', []);
       const bosses = await db.query('select id from public.bosses', []);
 
-      assert.equal(items.rows.length, 19);
+      assert.equal(items.rows.length, 25);
       assert.equal(enemies.rows.length, 10);
       assert.equal(bosses.rows.length, 8);
 

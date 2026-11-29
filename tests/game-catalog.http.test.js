@@ -83,7 +83,7 @@ describe('GET /api/catalog', () => {
 
     assert.equal(response.status, 200);
     assert.deepEqual(Object.keys(catalog).sort(), ['bosses', 'enemies', 'items']);
-    assert.equal(catalog.items.length, 19);
+    assert.equal(catalog.items.length, 25);
     assert.deepEqual(catalog.items.filter((item) => ['tiramisu', 'palitos-de-pao'].includes(item.id)), [], 'os ids antigos não existem mais');
     assert.equal(catalog.enemies.length, 10);
     assert.equal(catalog.bosses.length, 8);
@@ -103,6 +103,22 @@ describe('GET /api/catalog', () => {
     }
     assert.deepEqual(items.find((one) => one.id === 'marmita').effect, { trigger: 'pegar', maxHealthBonus: 2, healFull: true });
     assert.equal(items.filter((one) => one.roomTypes.includes('tesouro')).length, 12);
+  });
+
+  test('a leva do Chefe (2026-11-28) chega com o efeito em objeto e a sala certa (7 itens com o Rolo de Bronze)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const novos = ['retrovisor', 'bumerangue-de-banana', 'colher-de-pau', 'sapatilha-de-ponta', 'coco-do-patapim', 'capuz-do-assassino'];
+
+    for (const id of novos) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['chefe'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.price, null, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.deepEqual(items.find((one) => one.id === 'colher-de-pau').effect, { trigger: 'golpe-acerta', markMs: 2000, markedExtraDamage: 2 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('chefe')).length, 7);
   });
 
   test('item: campos em camelCase, efeito e salas já como objeto e lista', async () => {

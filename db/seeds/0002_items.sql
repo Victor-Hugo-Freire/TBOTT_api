@@ -28,6 +28,8 @@
 -- de Pão viraram os Estalinhos. Como este seed só insere e atualiza, o delete logo abaixo tira os itens com os ids antigos.
 -- Nenhuma tabela aponta para public.items (a partida guarda os itens só no progresso, como texto), então apagar é seguro.
 -- Café Duplo speedMultiplier 1,05 -> 1,15 (2026-11-28, junto com o andar a 330 u/s).
+-- Leva B (2026-11-28): 6 itens novos na Sala do Chefe (Retrovisor, Bumerangue de Banana, Colher de Pau, Sapatilha de Ponta,
+-- Coco do Patapim e Capuz do Assassino).
 -- Leva A (2026-11-28): 7 itens novos na Sala do Tesouro (Bambolê, Estilingue, Tênis de Mola, Marmita, Macarrão de Piscina,
 -- Dicionário e Lupa). Os nomes das chaves do effect são lidos por TBOTT_web/src/utils/itemEffects.js.
 
@@ -186,6 +188,54 @@ values
     '{"trigger": "golpe-acerta", "critChance": 0.15, "critMultiplier": 2.5}',
     '["tesouro"]', null,
     '/sprites/items/lupa/lupa.png', '/sprites/items/lupa/lupa-icone.png'
+  ),
+  (
+    'retrovisor', 'Retrovisor',
+    'O golpe também bate atrás do Tung (inimigos, obstáculos e o tambor) e os tiros dos outros itens saem para os dois lados, com parte do dano atrás; o Tung anda um pouco mais rápido.',
+    'passivo', 'comum',
+    '{"trigger": "golpe-acerta", "rearDamageMultiplier": 0.6, "speedMultiplier": 1.1}',
+    '["chefe"]', null,
+    '/sprites/items/retrovisor/retrovisor.png', '/sprites/items/retrovisor/retrovisor-icone.png'
+  ),
+  (
+    'bumerangue-de-banana', 'Bumerangue de Banana',
+    'O golpe solta uma banana que vai e volta, acertando na ida e na volta. Sem golpe até ela voltar (com o Bambolê, o giro continua e a banana sai junto).',
+    'passivo', 'incomum',
+    '{"trigger": "golpe", "throwRange": 350, "throwSpeed": 650}',
+    '["chefe"]', null,
+    '/sprites/items/bumerangue-de-banana/bumerangue-de-banana.png', '/sprites/items/bumerangue-de-banana/bumerangue-de-banana-icone.png'
+  ),
+  (
+    'colher-de-pau', 'Colher de Pau',
+    'O golpe marca o inimigo por 2 segundos; o próximo golpe nele dá mais dano e tira a marca.',
+    'passivo', 'comum',
+    '{"trigger": "golpe-acerta", "markMs": 2000, "markedExtraDamage": 2}',
+    '["chefe"]', null,
+    '/sprites/items/colher-de-pau/colher-de-pau.png', '/sprites/items/colher-de-pau/colher-de-pau-icone.png'
+  ),
+  (
+    'sapatilha-de-ponta', 'Sapatilha de Ponta',
+    'Invencível no começo de cada golpe (a pirueta) e anda um pouco mais rápido.',
+    'passivo', 'incomum',
+    '{"trigger": "golpe", "spinInvincibleMs": 150, "speedMultiplier": 1.1}',
+    '["chefe"]', null,
+    '/sprites/items/sapatilha-de-ponta/sapatilha-de-ponta.png', '/sprites/items/sapatilha-de-ponta/sapatilha-de-ponta-icone.png'
+  ),
+  (
+    'coco-do-patapim', 'Coco do Patapim',
+    'A cada quarto golpe, um coco cai no inimigo mais perto e machuca quem estiver em volta.',
+    'passivo', 'comum',
+    '{"trigger": "quarto-golpe", "everySwings": 4, "coconutDelayMs": 500, "coconutDamage": 3, "coconutRange": 70}',
+    '["chefe"]', null,
+    '/sprites/items/coco-do-patapim/coco-do-patapim.png', '/sprites/items/coco-do-patapim/coco-do-patapim-icone.png'
+  ),
+  (
+    'capuz-do-assassino', 'Capuz do Assassino',
+    'O primeiro golpe que acerta em cada sala causa muito mais dano.',
+    'passivo', 'incomum',
+    '{"trigger": "primeiro-golpe-da-sala", "firstHitMultiplier": 2.5}',
+    '["chefe"]', null,
+    '/sprites/items/capuz-do-assassino/capuz-do-assassino.png', '/sprites/items/capuz-do-assassino/capuz-do-assassino-icone.png'
   )
 on conflict (id) do update
 set
