@@ -303,7 +303,7 @@ Todas as mensagens são JSON com o campo `t`. O servidor **nunca** aceita id de 
 | `lobby:start`      | host                  | nenhum (exige os dois conectados e com personagem)                                           |
 | `game:init`        | host                  | `fixed`, `floor`, `state` (textos), `elapsedMs`                                              |
 | `game:state`       | host                  | `tick`, `elapsedMs`, `state`, `floor?`, `fixed?`, `ack?` (último `seq` de `game:input` recebido: mede o ping), `events?` |
-| `game:input`       | convidado             | `seq`, `movement { x, y }` (-1 a 1), `attackDirection` (`up`, `down`, `left`, `right`, `null`) |
+| `game:input`       | convidado             | `seq`, `movement { x, y }` (-1 a 1), `attackDirection` (`up`, `down`, `left`, `right`, `null`), `debug?` (`item`, `reward`, `training`, `training-off`: ferramentas de teste do F3; o host só as obedece em desenvolvimento) |
 | `game:end`         | host                  | `result` (`victory` ou `defeat`), `elapsedMs`                                                |
 | `room:leave`       | qualquer jogador      | nenhum                                                                                       |
 | `room:update`      | servidor → todos      | `room { code, state, maxPlayers, hostSlot, you { slot, isHost }, members [{ slot, username, characterId, isHost, connected }] }` |

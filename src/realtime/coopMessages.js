@@ -36,7 +36,10 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
     t: z.literal('game:input'),
     seq: z.number().int().min(0),
     movement: z.object({ x: z.number().min(-1).max(1), y: z.number().min(-1).max(1) }),
-    attackDirection: z.enum(['up', 'down', 'left', 'right']).nullable()
+    attackDirection: z.enum(['up', 'down', 'left', 'right']).nullable(),
+    // Ferramenta de teste do F3 (item, recompensa, alvo de treino): o servidor só repassa; quem decide é o host, que só a
+    // obedece em desenvolvimento (TBOTT_web, COOP_TEST_TOOLS)
+    debug: z.enum(['item', 'reward', 'training', 'training-off']).optional()
   }),
   z.object({ t: z.literal('game:end'), result: z.enum(['victory', 'defeat']), elapsedMs: elapsed }),
   z.object({ t: z.literal('room:leave') })

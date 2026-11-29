@@ -434,6 +434,18 @@ describe('sala de espera, início da partida e relay nos dois sentidos', () => {
     assert.ok(!('userId' in received));
   });
 
+  test('a ferramenta de teste do F3 (debug) vai do convidado ao host; valor desconhecido é recusado', async () => {
+    const { anaSocket, betoSocket } = await setupRoom({ start: true });
+
+    betoSocket.send({ t: 'game:input', seq: 1, movement: { x: 0, y: 0 }, attackDirection: null, debug: 'item' });
+    assert.deepEqual(await anaSocket.next('game:input'), {
+      t: 'game:input', seq: 1, movement: { x: 0, y: 0 }, attackDirection: null, debug: 'item', slot: 1
+    });
+
+    betoSocket.send({ t: 'game:input', seq: 2, movement: { x: 0, y: 0 }, attackDirection: null, debug: 'apagar-tudo' });
+    assert.equal((await betoSocket.next('error')).code, 'INVALID_COOP_MESSAGE');
+  });
+
   test('papéis: o convidado não manda estado e o host não manda teclas', async () => {
     const { anaSocket, betoSocket } = await setupRoom({ start: true });
 
