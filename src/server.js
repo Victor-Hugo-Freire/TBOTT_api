@@ -1,6 +1,7 @@
 import app from './app.js';
 import { closeDatabasePool, testDatabaseConnection } from './config/database.js';
 import config from './config/index.js';
+import { attachCoopSocket } from './realtime/coopSocket.js';
 
 const server = app.listen(config.port, async () => {
     console.log(`Documentação interativa: http://localhost:${config.port}/api`);
@@ -19,8 +20,13 @@ const server = app.listen(config.port, async () => {
     console.warn('[database] PostgreSQL indisponível:', databaseStatus.message);
 });
 
+// WebSocket do co-op online (GET /api/coop/socket), no mesmo processo e porta do Express
+const coopSocket = attachCoopSocket(server, app);
+
 const shutdown = async (signal) => {
     console.log(`[server] Encerrando aplicação (${signal})...`);
+    // Os sockets abertos seguraram o server.close: fecha antes
+    coopSocket.close();
     await closeDatabasePool();
     server.close(() => process.exit(0));
 };

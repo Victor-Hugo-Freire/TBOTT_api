@@ -7,8 +7,10 @@ import swaggerUi from 'swagger-ui-express';
 import config from './config/index.js';
 import { createSwaggerSpec } from './docs/catalog.js';
 import { checkOrigin } from './middleware/checkOrigin.js';
+import { createCoopHub } from './realtime/coopHub.js';
 import { registerAuthRoutes } from './routes/auth.routes.js';
 import { registerCharacterRoutes } from './routes/character.routes.js';
+import { registerCoopRoutes } from './routes/coop.routes.js';
 import { registerGameCatalogRoutes } from './routes/gameCatalog.routes.js';
 import { registerProgressRoutes } from './routes/progress.routes.js';
 import { registerRankingRoutes } from './routes/ranking.routes.js';
@@ -18,6 +20,8 @@ import { registerUnlockRoutes } from './routes/unlock.routes.js';
 import { AppError } from './utils/httpError.js';
 
 const app = express();
+// Salas do co-op online (em memória), usadas pelas rotas REST e pelo WebSocket (veja src/realtime/coopSocket.js)
+app.locals.coopHub = createCoopHub();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const docsDir = path.join(__dirname, 'docs');
 
@@ -31,6 +35,7 @@ app.use('/docs', express.static(docsDir));
 registerSystemRoutes(app);
 registerAuthRoutes(app);
 registerCharacterRoutes(app);
+registerCoopRoutes(app);
 registerGameCatalogRoutes(app);
 registerProgressRoutes(app);
 registerRankingRoutes(app);

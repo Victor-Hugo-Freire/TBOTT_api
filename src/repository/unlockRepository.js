@@ -77,3 +77,29 @@ export const insertUnlock = async ({ userId, characterId }, db = getDatabasePool
     });
   }
 };
+
+// O personagem existe e o jogador pode usá-lo? (começa liberado, como o Sahur, ou já foi liberado por ele).
+// Usado na sala do co-op online: o servidor confere a escolha, porque o navegador pode ser adulterado.
+export const isCharacterAvailable = async (userId, characterId, db = getDatabasePool()) => {
+  requireDatabase(db);
+
+  try {
+    const result = await db.query(
+      `select 1
+       from public.characters
+       where id = $2
+         and (starts_unlocked
+              or exists (select 1 from public.character_unlocks where user_id = $1 and character_id = $2))`,
+      [userId, characterId]
+    );
+
+    return result.rows.length > 0;
+  } catch (error) {
+    console.error(`[unlocks] stage=check_character errorCode=${error?.code ?? 'UNLOCK_QUERY_ERROR'}`);
+    throw new AppError({
+      statusCode: 503,
+      code: 'UNLOCK_QUERY_FAILED',
+      message: 'Não foi possível consultar os personagens liberados no momento.'
+    });
+  }
+};
