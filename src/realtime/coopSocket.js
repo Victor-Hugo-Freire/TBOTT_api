@@ -73,7 +73,7 @@ export const attachCoopSocket = (server, app, {
           deliver(service.start(user.id).effects);
           break;
         case 'room:leave':
-          deliver(service.leave(user.id).effects);
+          deliver(service.leave(user.id, ws.roomCode).effects);
           ws.close(1000, 'left');
           break;
         case 'game:end':
@@ -100,6 +100,7 @@ export const attachCoopSocket = (server, app, {
     ws.lastSeen = now();
     ws.windowStart = now();
     ws.windowCount = 0;
+    ws.roomCode = code; // a sala deste socket: ao sair, só vale se o jogador ainda estiver nela (service.leave)
 
     try {
       const { effects } = service.connect(user.id, code);
@@ -151,7 +152,7 @@ export const attachCoopSocket = (server, app, {
 
       unregister(user.id, ws);
       log('socket_closed', { closeCode });
-      deliver(service.leave(user.id).effects);
+      deliver(service.leave(user.id, code).effects);
     });
 
     ws.on('error', () => {

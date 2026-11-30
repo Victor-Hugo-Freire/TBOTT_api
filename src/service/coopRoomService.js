@@ -129,10 +129,12 @@ export const createCoopRoomService = ({
   };
 
   // O jogador saiu da sala (mensagem room:leave, socket fechado, queda por falta de resposta, ou criou/entrou em outra)
-  const leave = (userId) => {
+  // roomCode (opcional): a sala do socket que avisou. Um socket antigo que fecha depois de o jogador criar ou entrar em
+  // outra sala não pode tirá-lo da sala nova: se a sala atual é outra, não faz nada.
+  const leave = (userId, roomCode = null) => {
     const room = store.getRoomOf(userId);
 
-    if (!room) {
+    if (!room || (roomCode && room.code !== roomCode)) {
       return { effects: [] };
     }
 

@@ -566,6 +566,26 @@ describe('saída durante a partida', () => {
     assert.equal(update.room.members.length, 2);
     await betoSocket.expectNone('room:closed');
   });
+
+  test('o socket da sala ANTIGA que fecha depois de o jogador criar outra sala não derruba a sala nova', async () => {
+    const anaCookies = await loginCookies(accounts.ana);
+    const oldRoom = await createRoom(anaCookies);
+    const oldSocket = await openSocket(oldRoom.code, anaCookies);
+    await oldSocket.next('room:update');
+
+    // Criar outra sala fecha a antiga no servidor, mas o socket antigo continua aberto até o navegador fechá-lo
+    const newRoom = await createRoom(anaCookies);
+    oldSocket.ws.close(1000, 'left');
+    await oldSocket.closed;
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
+    const store = app.locals.coopHub.service.store;
+    assert.equal(store.get(newRoom.code).state, 'waiting', 'a sala nova tem de continuar aberta');
+    assert.equal(store.getRoomOf(accounts.ana.id)?.code, newRoom.code, 'e a Ana continua nela');
+
+    const newSocket = await openSocket(newRoom.code, anaCookies);
+    assert.equal((await newSocket.next('room:update')).room.code, newRoom.code);
+  });
 });
 
 // ---------- heartbeat e limites ----------
