@@ -18,6 +18,7 @@ src/middleware/  login obrigatório (requireAuth) e proteção contra CSRF (chec
 src/controller/  recebe a requisição e monta a resposta
 src/service/     regras de negócio e validação
 src/repository/  consultas SQL
+src/realtime/    co-op online: WebSocket, hub de sockets e formato das mensagens
 src/utils/       erro padrão da API (AppError) e cookies de sessão
 src/docs/        catálogo de rotas e Swagger
 tests/           testes automatizados
@@ -110,6 +111,9 @@ Os números atuais são a primeira proposta de balanceamento. Garfo e grão de c
 | `GET /api/catalog`                       | Itens, inimigos e chefes do jogo, tudo de uma vez           | Sim         |
 | `GET /api/ranking?limit=50&offset=0`     | Melhor vitória de cada jogador, do menor para o maior tempo | Sim         |
 | `POST /api/runs`                         | Registra o resultado de uma partida do jogador logado       | Sim         |
+| `POST /api/coop/rooms`                   | Cria uma sala do co-op online e devolve a chave             | Sim         |
+| `POST /api/coop/rooms/join`              | Entra numa sala com a chave                                 | Sim         |
+| `GET /api/coop/socket?code=<chave>`      | WebSocket da sala (veja "Co-op online")                     | Sim         |
 | `PUT /api/progress`                      | Salva a run atual do jogador (substitui a anterior)         | Sim         |
 | `GET /api/progress`                      | Run salva do jogador (`exists` e `progress`)                | Sim         |
 | `GET /api/progress/exists`               | Só informa se há run salva (habilita o "Continue")          | Sim         |
@@ -252,6 +256,66 @@ Rotas públicas, como os personagens, continuam sem o middleware. O ranking, o c
 - Se o Supabase estiver fora do ar durante uma renovação, a biblioteca tenta de novo por até cerca de 30 segundos antes de a API responder `503`.
 - A renovação única para requisições simultâneas vale dentro de um processo da API. Com várias instâncias, o Supabase tolera o reenvio do refresh token anterior (devolve o token ativo), conforme a documentação de sessões.
 
+## Co-op online
+
+Modo para 2 jogadores. Um cria a sala e recebe uma **chave** de 6 caracteres (`K7QM4P`), passa a chave ao outro por fora do jogo, e o outro entra com ela. Na sala os dois escolhem o personagem, e o host começa a partida. O plano completo está em `docs/coop-online.md` do TBOTT_web.
+
+**Como funciona:** o jogo roda no navegador do **host** (a mesma simulação do modo solo). A API só cuida das **salas** e **repassa mensagens**: o host manda o estado da run 30 vezes por segundo e o convidado manda as teclas. Se um jogador sair, o outro continua a run sozinho. **Nada do online é salvo:** partida online não grava progresso (`/api/progress`), não envia resultado (`POST /api/runs`, que também apagaria o "Continue" do solo) e não entra no ranking.
+
+**Salas:** ficam só na **memória** da API (sem tabela nem migração) e somem se a API reiniciar. Rode **uma instância só** da API e como processo Node contínuo (`npm start`): hospedagem "serverless" não aceita WebSocket.
+
+### Rotas REST
+
+Exigem login (cookies) e a origem do front (`checkOrigin`). Erros no formato `{ error, code, details? }`.
+
+| Rota                         | Corpo           | Sucesso                                                                     | Erros                                                                                                                                                       |
+| ---------------------------- | --------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/coop/rooms`       | nenhum          | `201 { room: { code, state: "waiting", maxPlayers: 2, slot: 0, expiresAt } }` | 401, 403, `409 COOP_ALREADY_PLAYING`, `503 COOP_UNAVAILABLE`                                                                                                |
+| `POST /api/coop/rooms/join`  | `{ "code" }`    | `200 { room: { code, state: "choosing", maxPlayers: 2, slot: 1, expiresAt } }` | `400 INVALID_COOP_CODE`, `404 COOP_ROOM_NOT_FOUND`, `409 COOP_ROOM_FULL`, `409 COOP_ROOM_STARTED`, `409 COOP_ALREADY_MEMBER`, `409 COOP_ALREADY_PLAYING`, `429 COOP_TOO_MANY_ATTEMPTS` (com `Retry-After`), 401, 403 |
+
+- **Chave:** alfabeto `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` (sem I, O, 0 e 1). Na entrada aceita minúsculas, espaços e hífens.
+- **Validade:** sala esperando ou escolhendo expira em 15 min sem atividade; partida sem mensagem do host por 2 min é encerrada. Quem entra pelo REST e não abre o socket em 30 s sai da sala. A chave de uma partida em andamento não aceita ninguém.
+- **Chute de chave:** 10 chaves erradas (inexistente, sala cheia ou já começada) em 10 min bloqueiam o jogador (429). "Não existe", "expirou" e "fechou" dão o mesmo erro `COOP_ROOM_NOT_FOUND`.
+- Máximo de 200 salas abertas. Cada jogador fica em uma sala por vez: criar uma sala nova fecha a sala em que ele esperava.
+
+### WebSocket `GET /api/coop/socket?code=<chave>`
+
+O pedido de upgrade **não passa** pelo `cors` nem pelo `checkOrigin`: as conferências são do próprio `src/realtime/coopSocket.js`, todas antes de aceitar a conexão.
+
+| Status | Motivo                                                                                                             |
+| ------ | ------------------------------------------------------------------------------------------------------------------ |
+| `404`  | outro caminho                                                                                                      |
+| `403`  | `Origin` ausente ou fora de `FRONTEND_ORIGINS` (proteção contra *Cross-Site WebSocket Hijacking*)                  |
+| `400`  | chave mal formada                                                                                                  |
+| `401`  | sem cookie de sessão, ou access token inválido ou vencido. A sessão **não é renovada** no upgrade                  |
+
+Por isso o front chama `GET /api/auth/me` (que renova a sessão) logo antes de abrir o socket. Depois do upgrade, quem não é da sala recebe `error` e a conexão fecha com **4404**; quem saiu de uma partida e tenta voltar, com **4409**.
+
+Códigos de fechamento: `4000` sala encerrada (veja `room:closed`), `4001` substituída por outra conexão do mesmo jogador, `4404` não é da sala, `4409` já saiu da partida, `4429` mensagens demais (limite de 60 por segundo), `1009` mensagem acima de 64 KB, `1003` mensagem binária.
+
+**Heartbeat:** o servidor manda um ping a cada **5 s**; sem resposta por **10 s**, a conexão cai e o jogador conta como saído. O navegador responde ao ping sozinho.
+
+Todas as mensagens são JSON com o campo `t`. O servidor **nunca** aceita id de jogador no corpo: ele sabe quem é pela sessão e acrescenta o `slot` ao repassar.
+
+| `t`                | Quem envia            | Campos                                                                                       |
+| ------------------ | --------------------- | -------------------------------------------------------------------------------------------- |
+| `lobby:pick`       | qualquer jogador      | `characterId` (conferido no banco: o personagem precisa estar liberado)                      |
+| `lobby:start`      | host                  | nenhum (exige os dois conectados e com personagem)                                           |
+| `game:init`        | host                  | `fixed`, `floor`, `state` (textos), `elapsedMs`                                              |
+| `game:state`       | host                  | `tick`, `elapsedMs`, `state`, `floor?`, `fixed?`, `ack?` (último `seq` de `game:input` recebido: mede o ping), `events?` |
+| `game:input`       | convidado             | `seq`, `movement { x, y }` (-1 a 1), `attackDirection` (`up`, `down`, `left`, `right`, `null`), `debug?` (`item`, `reward`, `training`, `training-off`: ferramentas de teste do F3; o host só as obedece em desenvolvimento) |
+| `game:end`         | host                  | `result` (`victory` ou `defeat`), `elapsedMs`                                                |
+| `room:leave`       | qualquer jogador      | nenhum                                                                                       |
+| `room:update`      | servidor → todos      | `room { code, state, maxPlayers, hostSlot, you { slot, isHost }, members [{ slot, username, characterId, isHost, connected }] }` |
+| `game:begin`       | servidor → todos      | `hostSlot`, `players [{ slot, username, characterId }]`                                      |
+| `room:member_left` | servidor → quem fica  | `slot` (de quem saiu), `newHostSlot` (a promoção: se o host saiu, é o convidado)              |
+| `room:closed`      | servidor → quem fica  | `reason`: `host_left`, `expired`, `finished` ou `alone`; depois a conexão fecha com 4000      |
+| `error`            | servidor → quem errou | `error`, `code` (`INVALID_COOP_MESSAGE`, `COOP_NOT_HOST`, `COOP_NOT_GUEST`, `COOP_NOT_READY`, `COOP_WRONG_STATE`, `COOP_CHARACTER_LOCKED`...) |
+
+**Quem sai não volta:** durante a partida, fechar a aba, perder a conexão ou sair pelo menu conta como saída definitiva. O outro jogador recebe `room:member_left` e `room:closed` (`alone`) e continua sozinho no navegador. A chave dessa partida não aceita mais ninguém, e o jogador que saiu é recusado (`COOP_ROOM_STARTED`).
+
+**Log:** os eventos das salas saem como `[coop] stage=room_created room=a1b2c3d4`, com um identificador interno da sala e a vaga (`slot`). O log **nunca** leva token, cookie, chave da sala, e-mail, nome nem id de jogador (há teste para isso).
+
 ## Executar e testar
 
 ```powershell
@@ -266,7 +330,7 @@ Invoke-RestMethod http://localhost:8000/api/characters | ConvertTo-Json -Depth 5
 # O ranking exige login: teste pelo Swagger (faça o login antes) ou pelo front-end.
 ```
 
-`npm test` usa um PostgreSQL em memória (PGlite) e um Supabase Auth simulado. Não precisa de credenciais e não toca no banco nem no Supabase reais: os testes de autenticação ignoram o `.env` e usam endereços falsos. Nos testes de login e sessão, o Auth simulado roda na rede local (`tests/helpers/fakeAuthServer.js`) e a API usa o cliente `supabase-js` de verdade contra ele. Os testes cobrem migrações, seed, RLS, a proteção de `schema_migrations`, o ranking, o catálogo do jogo, os desbloqueios de personagens, o cadastro (validação, erros HTTP, e-mail repetido e disputa pelo mesmo nome) e a sessão (login, cookies, renovação, logout, requisições simultâneas, CORS e CSRF).
+`npm test` usa um PostgreSQL em memória (PGlite) e um Supabase Auth simulado. Não precisa de credenciais e não toca no banco nem no Supabase reais: os testes de autenticação ignoram o `.env` e usam endereços falsos. Nos testes de login e sessão, o Auth simulado roda na rede local (`tests/helpers/fakeAuthServer.js`) e a API usa o cliente `supabase-js` de verdade contra ele. Os testes cobrem migrações, seed, RLS, a proteção de `schema_migrations`, o ranking, o catálogo do jogo, os desbloqueios de personagens, o co-op online (salas e chaves, e o WebSocket de ponta a ponta com dois clientes `ws`), o cadastro (validação, erros HTTP, e-mail repetido e disputa pelo mesmo nome) e a sessão (login, cookies, renovação, logout, requisições simultâneas, CORS e CSRF).
 
 **Testar o login pelo Swagger:** abra `http://localhost:8000/api-docs` (com `localhost`, o mesmo endereço da API), faça o login e depois chame `GET /api/auth/me`. O navegador guarda e envia os cookies sozinho. O Swagger não mostra o `Set-Cookie`: confira os cookies em F12 → _Application_ → _Cookies_ → `http://localhost:8000`. Para testar a renovação sem esperar 1 hora, apague só o cookie `tbott_access_token` ali e chame `/api/auth/me` de novo: a resposta é `200` e os dois cookies são regravados. O Swagger roda no mesmo endereço da API; o fluxo real do front-end (outra porta, CORS e `credentials: 'include'`) precisa ser conferido também pelo TBOTT_web.
 
