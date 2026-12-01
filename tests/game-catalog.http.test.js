@@ -83,7 +83,7 @@ describe('GET /api/catalog', () => {
 
     assert.equal(response.status, 200);
     assert.deepEqual(Object.keys(catalog).sort(), ['bosses', 'enemies', 'items']);
-    assert.equal(catalog.items.length, 25);
+    assert.equal(catalog.items.length, 32);
     assert.deepEqual(catalog.items.filter((item) => ['tiramisu', 'palitos-de-pao'].includes(item.id)), [], 'os ids antigos não existem mais');
     assert.equal(catalog.enemies.length, 10);
     assert.equal(catalog.bosses.length, 8);
@@ -119,6 +119,23 @@ describe('GET /api/catalog', () => {
     }
     assert.deepEqual(items.find((one) => one.id === 'colher-de-pau').effect, { trigger: 'golpe-acerta', markMs: 2000, markedExtraDamage: 2 });
     assert.equal(items.filter((one) => one.roomTypes.includes('chefe')).length, 7);
+  });
+
+  test('a leva do God (2026-12-01) chega com o efeito em objeto e a sala certa (8 itens com o Caldo da Mamãe)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const novos = ['asas-de-querubim', 'aureola', 'pao-bento', 'sino', 'pomba-da-paz', 'estrela-guia', 'vitral'];
+
+    for (const id of novos) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['god'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.price, null, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.deepEqual(items.find((one) => one.id === 'asas-de-querubim').effect, { trigger: 'golpe', flying: true, everySwings: 4, featherDamage: 3 });
+    assert.deepEqual(items.find((one) => one.id === 'pao-bento').effect, { trigger: 'pegar', maxHealthBonus: 2, healFull: true, bossRoomHeal: 2 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('god')).length, 8);
   });
 
   test('item: campos em camelCase, efeito e salas já como objeto e lista', async () => {

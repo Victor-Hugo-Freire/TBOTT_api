@@ -93,7 +93,7 @@ Como mudar, sempre terminando com `npm run db:seed`:
 - **Comportamento ou tipo de sala novo:** são texto livre, sem migração. O TBOTT_web precisa ter o código correspondente.
 - **Coluna nova:** crie a próxima migração (`alter table ... add column`) e atualize o seed e o `gameCatalogService.js`.
 
-Os testes conferem as quantidades (25 itens, 10 inimigos e 8 chefes) e alguns valores: ao mudar o seed, atualize também `tests/database.test.js` e `tests/game-catalog.http.test.js`.
+Os testes conferem as quantidades (32 itens, 10 inimigos e 8 chefes) e alguns valores: ao mudar o seed, atualize também `tests/database.test.js` e `tests/game-catalog.http.test.js`.
 
 Os números atuais são a primeira proposta de balanceamento. Garfo e grão de café não estão no banco: são contados no progresso da run.
 

@@ -28,6 +28,8 @@
 -- de Pão viraram os Estalinhos. Como este seed só insere e atualiza, o delete logo abaixo tira os itens com os ids antigos.
 -- Nenhuma tabela aponta para public.items (a partida guarda os itens só no progresso, como texto), então apagar é seguro.
 -- Café Duplo speedMultiplier 1,05 -> 1,15 (2026-11-28, junto com o andar a 330 u/s).
+-- Leva C (2026-12-01): 7 itens novos na Sala do God (Asas de Querubim, Auréola, Pão Bento, Sino, Pomba da Paz,
+-- Estrela-Guia e Vitral).
 -- Leva B (2026-11-28): 6 itens novos na Sala do Chefe (Retrovisor, Bumerangue de Banana, Colher de Pau, Sapatilha de Ponta,
 -- Coco do Patapim e Capuz do Assassino).
 -- Leva A (2026-11-28): 7 itens novos na Sala do Tesouro (Bambolê, Estilingue, Tênis de Mola, Marmita, Macarrão de Piscina,
@@ -236,6 +238,62 @@ values
     '{"trigger": "primeiro-golpe-da-sala", "firstHitMultiplier": 2.5}',
     '["chefe"]', null,
     '/sprites/items/capuz-do-assassino/capuz-do-assassino.png', '/sprites/items/capuz-do-assassino/capuz-do-assassino-icone.png'
+  ),
+  (
+    'asas-de-querubim', 'Asas de Querubim',
+    'O Tung voa como o Tung Tung God. A cada quarto golpe, uma pena de luz atravessa os inimigos até a parede.',
+    'passivo', 'especial',
+    '{"trigger": "golpe", "flying": true, "everySwings": 4, "featherDamage": 3}',
+    '["god"]', null,
+    '/sprites/items/asas-de-querubim/asas-de-querubim.png', '/sprites/items/asas-de-querubim/asas-de-querubim-icone.png'
+  ),
+  (
+    'aureola', 'Auréola',
+    'Duas esferas de luz giram em volta do Tung, bloqueiam tiros dos inimigos e queimam quem encosta.',
+    'passivo', 'incomum',
+    '{"trigger": "passivo", "haloRadius": 70, "haloOrbs": 2, "haloDamage": 1, "haloTickMs": 500}',
+    '["god"]', null,
+    '/sprites/items/aureola/aureola.png', '/sprites/items/aureola/aureola-icone.png'
+  ),
+  (
+    'pao-bento', 'Pão Bento',
+    'Dá 1 coração de vida máxima e cura toda a vida ao pegar. Entrar na Sala do Chefe cura 1 coração, uma vez por andar.',
+    'passivo', 'incomum',
+    '{"trigger": "pegar", "maxHealthBonus": 2, "healFull": true, "bossRoomHeal": 2}',
+    '["god"]', null,
+    '/sprites/items/pao-bento/pao-bento.png', '/sprites/items/pao-bento/pao-bento-icone.png'
+  ),
+  (
+    'sino', 'Sino',
+    'Quando o Tung perde vida, todos os inimigos da sala ficam atordoados por um instante.',
+    'passivo', 'comum',
+    '{"trigger": "levar-dano", "stunMs": 1500, "restunDelayMs": 3000}',
+    '["god"]', null,
+    '/sprites/items/sino/sino.png', '/sprites/items/sino/sino-icone.png'
+  ),
+  (
+    'pomba-da-paz', 'Pomba da Paz',
+    'Uma pomba anda com o Tung e bica o inimigo mais perto de tempos em tempos.',
+    'passivo', 'incomum',
+    '{"trigger": "passivo", "doveRange": 250, "doveDamage": 2, "doveEveryMs": 1200}',
+    '["god"]', null,
+    '/sprites/items/pomba-da-paz/pomba-da-paz.png', '/sprites/items/pomba-da-paz/pomba-da-paz-icone.png'
+  ),
+  (
+    'estrela-guia', 'Estrela-Guia',
+    'A cada terceiro golpe, uma estrela teleguiada vai atrás do inimigo mais perto.',
+    'passivo', 'incomum',
+    '{"trigger": "terceiro-golpe", "everySwings": 3, "starDamage": 2.5}',
+    '["god"]', null,
+    '/sprites/items/estrela-guia/estrela-guia.png', '/sprites/items/estrela-guia/estrela-guia-icone.png'
+  ),
+  (
+    'vitral', 'Vitral',
+    'Os tiros dos inimigos ficam mais lentos e o Tung anda um pouco mais rápido.',
+    'passivo', 'comum',
+    '{"trigger": "passivo", "speedMultiplier": 1.1, "enemyShotSpeedMultiplier": 0.6}',
+    '["god"]', null,
+    '/sprites/items/vitral/vitral.png', '/sprites/items/vitral/vitral-icone.png'
   )
 on conflict (id) do update
 set
