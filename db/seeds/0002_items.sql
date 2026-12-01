@@ -265,7 +265,7 @@ values
   ),
   (
     'sino', 'Sino',
-    'Quando o Tung perde vida, todos os inimigos da sala ficam atordoados por um instante.',
+    'Quando o Tung perde vida, o inimigo mais perto fica atordoado por um instante.',
     'passivo', 'comum',
     '{"trigger": "levar-dano", "stunMs": 1500, "restunDelayMs": 3000}',
     '["god"]', null,
