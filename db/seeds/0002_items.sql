@@ -28,6 +28,8 @@
 -- de Pão viraram os Estalinhos. Como este seed só insere e atualiza, o delete logo abaixo tira os itens com os ids antigos.
 -- Nenhuma tabela aponta para public.items (a partida guarda os itens só no progresso, como texto), então apagar é seguro.
 -- Café Duplo speedMultiplier 1,05 -> 1,15 (2026-11-28, junto com o andar a 330 u/s).
+-- Leva D (2026-12-01): 10 itens novos na Sala do Pacto, cada um custa 1 coração de vida máxima (Bastão Cravado, Olho do Tralalero,
+-- Agulha e Linha, Taco de Vidro, Asas do Bombardiro, Vela Preta, Coroa de Espinhos, Meia Fedida, Gato Preto e Arpão).
 -- Adega e Palco (2026-12-01): 11 itens novos, sem arte ainda (o jogo desenha um marcador por código): Saca-Rolhas, Espumante, Barril,
 -- Gorgonzola, Ampulheta e Lanterna (Adega); Megafone, Pandeiro, Sapato de Sapateado, Guitarra e Globo de Espelho (Palco).
 -- Loja (2026-12-01): 6 itens novos (Seringa de Trembolona, Ímã de Geladeira, Cofrinho, Esparadrapo, Garrafa Térmica e
@@ -435,6 +437,86 @@ values
     '{"trigger": "sala-com-inimigos", "mirrorRays": 4, "mirrorTurnMs": 3000, "mirrorRange": 250, "mirrorDamage": 1, "mirrorTickMs": 750}',
     '["palco"]', null,
     '/sprites/items/globo-de-espelho/globo-de-espelho.png', '/sprites/items/globo-de-espelho/globo-de-espelho-icone.png'
+  ),
+  (
+    'bastao-cravado', 'Bastão Cravado',
+    'Taco de madeira com cravos de metal: mais dano em todo golpe. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "passivo", "damageBonus": 2, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/bastao-cravado/bastao-cravado.png', '/sprites/items/bastao-cravado/bastao-cravado-icone.png'
+  ),
+  (
+    'olho-do-tralalero', 'Olho do Tralalero',
+    'Mais dano para cada coração vazio, até três. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "passivo", "damagePerEmptyHeart": 1, "maxEmptyHeartDamage": 3, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/olho-do-tralalero/olho-do-tralalero.png', '/sprites/items/olho-do-tralalero/olho-do-tralalero-icone.png'
+  ),
+  (
+    'agulha-e-linha', 'Agulha e Linha',
+    'Um pouco mais de dano, e a cada seis abates cura meio coração. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "abate", "damageBonus": 0.5, "killsPerHeal": 6, "healAmount": 1, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/agulha-e-linha/agulha-e-linha.png', '/sprites/items/agulha-e-linha/agulha-e-linha-icone.png'
+  ),
+  (
+    'taco-de-vidro', 'Taco de Vidro',
+    'O dano dobra, mas o taco quebra ao levar dano e só volta no andar seguinte. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "levar-dano", "damageMultiplier": 2, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/taco-de-vidro/taco-de-vidro.png', '/sprites/items/taco-de-vidro/taco-de-vidro-icone.png'
+  ),
+  (
+    'asas-do-bombardiro', 'Asas do Bombardiro',
+    'O Tung voa, anda um pouco mais rápido e, ao entrar numa sala com inimigos, caem bombas nos mais próximos. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "entrar-em-sala", "flying": true, "speedMultiplier": 1.1, "bombCount": 3, "bombDamage": 4, "bombRange": 70, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/asas-do-bombardiro/asas-do-bombardiro.png', '/sprites/items/asas-do-bombardiro/asas-do-bombardiro-icone.png'
+  ),
+  (
+    'vela-preta', 'Vela Preta',
+    'Cada inimigo abatido explode e machuca quem está perto, em cadeia. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "abate", "blastDamage": 3, "blastRange": 90, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/vela-preta/vela-preta.png', '/sprites/items/vela-preta/vela-preta-icone.png'
+  ),
+  (
+    'coroa-de-espinhos', 'Coroa de Espinhos',
+    'Ao levar dano, solta oito espinhos em volta que machucam os inimigos. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "levar-dano", "spikes": 8, "spikeDamage": 3, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/coroa-de-espinhos/coroa-de-espinhos.png', '/sprites/items/coroa-de-espinhos/coroa-de-espinhos-icone.png'
+  ),
+  (
+    'meia-fedida', 'Meia Fedida',
+    'Quem chega perto do Tung leva um pouco de dano de tempos em tempos. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "passivo", "stinkRange": 100, "stinkDamage": 1, "stinkTickMs": 750, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/meia-fedida/meia-fedida.png', '/sprites/items/meia-fedida/meia-fedida-icone.png'
+  ),
+  (
+    'gato-preto', 'Gato Preto',
+    'Na primeira vez que a vida acaba, o Tung volta com um coração. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "morrer", "reviveHealth": 2, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/gato-preto/gato-preto.png', '/sprites/items/gato-preto/gato-preto-icone.png'
+  ),
+  (
+    'arpao', 'Arpão',
+    'O golpe vira uma estocada comprida e fina que atravessa a fila de inimigos, com um pouco mais de dano. Custa um coração de vida máxima.',
+    'passivo', 'especial',
+    '{"trigger": "golpe", "thrustReach": 2.2, "thrustWidth": 0.5, "damageBonus": 0.5, "maxHealthCost": 2}',
+    '["pacto"]', null,
+    '/sprites/items/arpao/arpao.png', '/sprites/items/arpao/arpao-icone.png'
   )
 on conflict (id) do update
 set

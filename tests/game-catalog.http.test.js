@@ -83,7 +83,7 @@ describe('GET /api/catalog', () => {
 
     assert.equal(response.status, 200);
     assert.deepEqual(Object.keys(catalog).sort(), ['bosses', 'enemies', 'items']);
-    assert.equal(catalog.items.length, 49);
+    assert.equal(catalog.items.length, 59);
     assert.deepEqual(catalog.items.filter((item) => ['tiramisu', 'palitos-de-pao'].includes(item.id)), [], 'os ids antigos não existem mais');
     assert.equal(catalog.enemies.length, 10);
     assert.equal(catalog.bosses.length, 8);
@@ -179,6 +179,25 @@ describe('GET /api/catalog', () => {
     assert.deepEqual(items.find((one) => one.id === 'barril').effect, { trigger: 'golpe', rollDistance: 220, rollMs: 300, rollDamageMultiplier: 1.2 });
     assert.equal(items.filter((one) => one.roomTypes.includes('adega')).length, 7);
     assert.equal(items.filter((one) => one.roomTypes.includes('palco')).length, 6);
+  });
+
+  test('a leva do Pacto (2026-12-01) chega com o efeito em objeto, a sala certa e o custo de 1 coração (11 itens com o Dente de Tubarão)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const novos = ['bastao-cravado', 'olho-do-tralalero', 'agulha-e-linha', 'taco-de-vidro', 'asas-do-bombardiro',
+      'vela-preta', 'coroa-de-espinhos', 'meia-fedida', 'gato-preto', 'arpao'];
+
+    for (const id of novos) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['pacto'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.effect.maxHealthCost, 2, `${id} custa 1 coração de vida máxima`);
+      assert.equal(item.price, null, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.equal(items.find((one) => one.id === 'asas-do-bombardiro').effect.flying, true);
+    assert.deepEqual(items.find((one) => one.id === 'arpao').effect, { trigger: 'golpe', thrustReach: 2.2, thrustWidth: 0.5, damageBonus: 0.5, maxHealthCost: 2 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('pacto')).length, 11);
   });
 
   test('item: campos em camelCase, efeito e salas já como objeto e lista', async () => {
