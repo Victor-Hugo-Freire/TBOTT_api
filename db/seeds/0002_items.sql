@@ -30,6 +30,11 @@
 -- Café Duplo speedMultiplier 1,05 -> 1,15 (2026-11-28, junto com o andar a 330 u/s).
 -- Leva D (2026-12-01): 10 itens novos na Sala do Pacto, cada um custa 1 coração de vida máxima (Bastão Cravado, Olho do Tralalero,
 -- Agulha e Linha, Taco de Vidro, Asas do Bombardiro, Vela Preta, Coroa de Espinhos, Meia Fedida, Gato Preto e Arpão).
+-- Adega e Palco (2026-12-01): 11 itens novos, sem arte ainda (o jogo desenha um marcador por código): Saca-Rolhas, Espumante, Barril,
+-- Gorgonzola, Ampulheta e Lanterna (Adega); Megafone, Pandeiro, Sapato de Sapateado, Guitarra e Globo de Espelho (Palco).
+-- Loja (2026-12-01): 6 itens novos (Seringa de Trembolona, Ímã de Geladeira, Cofrinho, Esparadrapo, Garrafa Térmica e
+-- Guarda-Chuva), com preço em grãos. Ainda sem arte: o jogo desenha um marcador por código (TBOTT_web/src/data/itemPlaceholders.js)
+-- e os caminhos sprite_path e icon_path abaixo valem para quando a arte chegar.
 -- Leva C (2026-12-01): 7 itens novos na Sala do God (Asas de Querubim, Auréola, Pão Bento, Sino, Pomba da Paz,
 -- Estrela-Guia e Vitral).
 -- Leva B (2026-11-28): 6 itens novos na Sala do Chefe (Retrovisor, Bumerangue de Banana, Colher de Pau, Sapatilha de Ponta,
@@ -296,6 +301,142 @@ values
     '{"trigger": "passivo", "speedMultiplier": 1.1, "enemyShotSpeedMultiplier": 0.6}',
     '["god"]', null,
     '/sprites/items/vitral/vitral.png', '/sprites/items/vitral/vitral-icone.png'
+  ),
+  (
+    'seringa-de-trembolona', 'Seringa de Trembolona',
+    'Mais dano e golpe mais rápido, mas o Tung fica 25% maior e mais fácil de acertar.',
+    'passivo', 'incomum',
+    '{"trigger": "passivo", "damageBonus": 0.5, "attackSpeedMultiplier": 1.1, "sizeMultiplier": 1.25}',
+    '["loja"]', 15,
+    '/sprites/items/seringa-de-trembolona/seringa-de-trembolona.png', '/sprites/items/seringa-de-trembolona/seringa-de-trembolona-icone.png'
+  ),
+  (
+    'ima-de-geladeira', 'Ímã de Geladeira',
+    'Grãos, garfos e corações no chão vêm até o Tung, e o golpe que acerta puxa o inimigo para perto.',
+    'passivo', 'comum',
+    '{"trigger": "passivo", "magnetRange": 300, "magnetSpeed": 600, "pullDistance": 40}',
+    '["loja"]', 10,
+    '/sprites/items/ima-de-geladeira/ima-de-geladeira.png', '/sprites/items/ima-de-geladeira/ima-de-geladeira-icone.png'
+  ),
+  (
+    'cofrinho', 'Cofrinho',
+    'Cada grão guardado dá um pouco mais de dano. Gastar os grãos tira o bônus.',
+    'passivo', 'comum',
+    '{"trigger": "passivo", "damagePerGrain": 0.1, "maxDamageBonus": 1.0}',
+    '["loja"]', 12,
+    '/sprites/items/cofrinho/cofrinho.png', '/sprites/items/cofrinho/cofrinho-icone.png'
+  ),
+  (
+    'esparadrapo', 'Esparadrapo',
+    'Dá um coração vazio a mais. Limpar a sala sem levar dano cura meio coração.',
+    'passivo', 'comum',
+    '{"trigger": "sala-limpa", "emptyHeartBonus": 2, "cleanRoomHeal": 1}',
+    '["loja"]', 10,
+    '/sprites/items/esparadrapo/esparadrapo.png', '/sprites/items/esparadrapo/esparadrapo-icone.png'
+  ),
+  (
+    'garrafa-termica', 'Garrafa Térmica',
+    'Fica invencível por mais tempo depois de levar dano, e o golpe dá mais dano enquanto está invencível.',
+    'passivo', 'incomum',
+    '{"trigger": "passivo", "invincibilityBonusMs": 600, "invincibleSwingDamage": 1.5}',
+    '["loja"]', 12,
+    '/sprites/items/garrafa-termica/garrafa-termica.png', '/sprites/items/garrafa-termica/garrafa-termica-icone.png'
+  ),
+  (
+    'guarda-chuva', 'Guarda-Chuva',
+    'O golpe rebate os tiros dos inimigos, que voltam dando dano neles.',
+    'passivo', 'incomum',
+    '{"trigger": "golpe", "reflectDamage": 3}',
+    '["loja"]', 15,
+    '/sprites/items/guarda-chuva/guarda-chuva.png', '/sprites/items/guarda-chuva/guarda-chuva-icone.png'
+  ),
+  (
+    'saca-rolhas', 'Saca-Rolhas',
+    'Cada golpe no mesmo inimigo faz ele levar mais dano nos golpes seguintes, até um limite.',
+    'passivo', 'incomum',
+    '{"trigger": "golpe-acerta", "corkBonusPerHit": 0.5, "corkMaxBonus": 1.5}',
+    '["adega"]', null,
+    '/sprites/items/saca-rolhas/saca-rolhas.png', '/sprites/items/saca-rolhas/saca-rolhas-icone.png'
+  ),
+  (
+    'espumante', 'Espumante',
+    'Parado por um instante, o próximo golpe dispara a rolha, que dá muito dano e empurra o inimigo.',
+    'passivo', 'comum',
+    '{"trigger": "parado", "standMs": 800, "corkDamage": 6, "corkPush": 80}',
+    '["adega"]', null,
+    '/sprites/items/espumante/espumante.png', '/sprites/items/espumante/espumante-icone.png'
+  ),
+  (
+    'barril', 'Barril',
+    'O golpe vira uma rolada na direção da seta: o Tung fica invencível e acerta quem estiver no caminho.',
+    'passivo', 'incomum',
+    '{"trigger": "golpe", "rollDistance": 220, "rollMs": 300, "rollDamageMultiplier": 1.2}',
+    '["adega"]', null,
+    '/sprites/items/barril/barril.png', '/sprites/items/barril/barril-icone.png'
+  ),
+  (
+    'gorgonzola', 'Gorgonzola',
+    'O golpe envenena o inimigo (1 de dano por segundo). Se ele morrer envenenado, o veneno passa para quem está perto.',
+    'passivo', 'incomum',
+    '{"trigger": "golpe-acerta", "poisonMs": 3000, "poisonDamage": 1, "spreadRange": 100}',
+    '["adega"]', null,
+    '/sprites/items/gorgonzola/gorgonzola.png', '/sprites/items/gorgonzola/gorgonzola-icone.png'
+  ),
+  (
+    'ampulheta', 'Ampulheta',
+    'Ao levar dano, o tempo dos inimigos e dos tiros anda bem mais devagar por um instante.',
+    'passivo', 'comum',
+    '{"trigger": "levar-dano", "slowMs": 2500, "timeScale": 0.3}',
+    '["adega"]', null,
+    '/sprites/items/ampulheta/ampulheta.png', '/sprites/items/ampulheta/ampulheta-icone.png'
+  ),
+  (
+    'lanterna', 'Lanterna',
+    'O golpe assusta o inimigo, que foge do Tung por um instante. O chefe não se assusta.',
+    'passivo', 'comum',
+    '{"trigger": "golpe-acerta", "fearMs": 1500, "fearImmuneMs": 3000}',
+    '["adega"]', null,
+    '/sprites/items/lanterna/lanterna.png', '/sprites/items/lanterna/lanterna-icone.png'
+  ),
+  (
+    'megafone', 'Megafone',
+    'Ao entrar numa sala com inimigos, todos ficam atordoados por um instante.',
+    'passivo', 'incomum',
+    '{"trigger": "entrar-em-sala", "stunMs": 1200}',
+    '["palco"]', null,
+    '/sprites/items/megafone/megafone.png', '/sprites/items/megafone/megafone-icone.png'
+  ),
+  (
+    'pandeiro', 'Pandeiro',
+    'Cada golpe bate duas vezes: o eco chega um instante depois com parte do dano.',
+    'passivo', 'comum',
+    '{"trigger": "golpe", "echoDelayMs": 200, "echoDamageMultiplier": 0.35}',
+    '["palco"]', null,
+    '/sprites/items/pandeiro/pandeiro.png', '/sprites/items/pandeiro/pandeiro-icone.png'
+  ),
+  (
+    'sapato-de-sapateado', 'Sapato de Sapateado',
+    'Andando, o Tung deixa pegadas que machucam os inimigos que pisam nelas.',
+    'passivo', 'comum',
+    '{"trigger": "andar", "printMs": 1500, "printDamage": 1, "printTickMs": 600}',
+    '["palco"]', null,
+    '/sprites/items/sapato-de-sapateado/sapato-de-sapateado.png', '/sprites/items/sapato-de-sapateado/sapato-de-sapateado-icone.png'
+  ),
+  (
+    'guitarra', 'Guitarra',
+    'Segurar a seta carrega um acorde. Ao soltar, ele atinge um cone à frente com muito dano.',
+    'passivo', 'incomum',
+    '{"trigger": "segurar-seta", "chargeMaxMs": 1000, "chordRange": 300, "chordDamageMultiplier": 3}',
+    '["palco"]', null,
+    '/sprites/items/guitarra/guitarra.png', '/sprites/items/guitarra/guitarra-icone.png'
+  ),
+  (
+    'globo-de-espelho', 'Globo de Espelho',
+    'Em salas com inimigos, raios de luz giram em volta do Tung e machucam quem eles cruzam.',
+    'passivo', 'incomum',
+    '{"trigger": "sala-com-inimigos", "mirrorRays": 4, "mirrorTurnMs": 3000, "mirrorRange": 250, "mirrorDamage": 1, "mirrorTickMs": 750}',
+    '["palco"]', null,
+    '/sprites/items/globo-de-espelho/globo-de-espelho.png', '/sprites/items/globo-de-espelho/globo-de-espelho-icone.png'
   ),
   (
     'bastao-cravado', 'Bastão Cravado',
