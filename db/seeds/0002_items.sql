@@ -273,9 +273,9 @@ values
   ),
   (
     'pomba-da-paz', 'Pomba da Paz',
-    'Uma pomba anda com o Tung e bica o inimigo mais perto de tempos em tempos.',
+    'Uma pomba voa até o inimigo mais perto e o bica de tempos em tempos; sem inimigo por perto, ela volta para o lado do Tung.',
     'passivo', 'incomum',
-    '{"trigger": "passivo", "doveRange": 250, "doveDamage": 2, "doveEveryMs": 1200}',
+    '{"trigger": "passivo", "doveRange": 250, "doveDamage": 2, "doveEveryMs": 1600}',
     '["god"]', null,
     '/sprites/items/pomba-da-paz/pomba-da-paz.png', '/sprites/items/pomba-da-paz/pomba-da-paz-icone.png'
   ),
