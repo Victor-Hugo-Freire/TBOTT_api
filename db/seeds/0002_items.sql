@@ -517,6 +517,14 @@ values
     '{"trigger": "golpe", "thrustReach": 2.2, "thrustWidth": 0.5, "damageBonus": 0.5, "maxHealthCost": 2}',
     '["pacto"]', null,
     '/sprites/items/arpao/arpao.png', '/sprites/items/arpao/arpao-icone.png'
+  ),
+  (
+    'dado', 'Dado',
+    'Ao entrar numa sala com inimigos, rola um dado: 3 dá mais dano, 4 deixa o golpe mais rápido, 5 deixa o Tung mais rápido e 6 dá os três. O bônus vale até sair da sala.',
+    'passivo', 'incomum',
+    '{"trigger": "entrar-em-sala", "damageBonus": 1, "attackSpeedBonus": 0.3, "speedMultiplier": 1.25, "damageRolls": [3, 6], "attackSpeedRolls": [4, 6], "speedRolls": [5, 6]}',
+    '["fliperama"]', null,
+    '/sprites/items/dado/dado.png', '/sprites/items/dado/dado-icone.png'
   )
 on conflict (id) do update
 set

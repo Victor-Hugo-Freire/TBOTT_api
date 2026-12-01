@@ -83,7 +83,7 @@ describe('GET /api/catalog', () => {
 
     assert.equal(response.status, 200);
     assert.deepEqual(Object.keys(catalog).sort(), ['bosses', 'enemies', 'items']);
-    assert.equal(catalog.items.length, 59);
+    assert.equal(catalog.items.length, 60);
     assert.deepEqual(catalog.items.filter((item) => ['tiramisu', 'palitos-de-pao'].includes(item.id)), [], 'os ids antigos não existem mais');
     assert.equal(catalog.enemies.length, 10);
     assert.equal(catalog.bosses.length, 8);
@@ -198,6 +198,21 @@ describe('GET /api/catalog', () => {
     assert.equal(items.find((one) => one.id === 'asas-do-bombardiro').effect.flying, true);
     assert.deepEqual(items.find((one) => one.id === 'arpao').effect, { trigger: 'golpe', thrustReach: 2.2, thrustWidth: 0.5, damageBonus: 0.5, maxHealthCost: 2 });
     assert.equal(items.filter((one) => one.roomTypes.includes('pacto')).length, 11);
+  });
+
+  test('a leva do Fliperama (2026-12-01): o Dado chega com os números das faces, a sala certa e sem preço (2 itens com o Chifre da Sorte)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const dado = items.find((one) => one.id === 'dado');
+
+    assert.ok(dado);
+    assert.deepEqual(dado.roomTypes, ['fliperama']);
+    assert.equal(dado.price, null);
+    assert.equal(dado.spritePath, '/sprites/items/dado/dado.png');
+    assert.deepEqual(dado.effect, {
+      trigger: 'entrar-em-sala', damageBonus: 1, attackSpeedBonus: 0.3, speedMultiplier: 1.25,
+      damageRolls: [3, 6], attackSpeedRolls: [4, 6], speedRolls: [5, 6],
+    });
+    assert.equal(items.filter((one) => one.roomTypes.includes('fliperama')).length, 2);
   });
 
   test('item: campos em camelCase, efeito e salas já como objeto e lista', async () => {
