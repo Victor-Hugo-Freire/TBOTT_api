@@ -83,7 +83,7 @@ describe('GET /api/catalog', () => {
 
     assert.equal(response.status, 200);
     assert.deepEqual(Object.keys(catalog).sort(), ['bosses', 'enemies', 'items']);
-    assert.equal(catalog.items.length, 32);
+    assert.equal(catalog.items.length, 49);
     assert.deepEqual(catalog.items.filter((item) => ['tiramisu', 'palitos-de-pao'].includes(item.id)), [], 'os ids antigos não existem mais');
     assert.equal(catalog.enemies.length, 10);
     assert.equal(catalog.bosses.length, 8);
@@ -136,6 +136,49 @@ describe('GET /api/catalog', () => {
     assert.deepEqual(items.find((one) => one.id === 'asas-de-querubim').effect, { trigger: 'golpe', flying: true, everySwings: 4, featherDamage: 3 });
     assert.deepEqual(items.find((one) => one.id === 'pao-bento').effect, { trigger: 'pegar', maxHealthBonus: 2, healFull: true, bossRoomHeal: 2 });
     assert.equal(items.filter((one) => one.roomTypes.includes('god')).length, 8);
+  });
+
+  test('a leva da Loja (2026-12-01) chega com preço, efeito em objeto e a sala certa (7 itens com o Achocolatado)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const precos = {
+      'seringa-de-trembolona': 15,
+      'ima-de-geladeira': 10,
+      cofrinho: 12,
+      esparadrapo: 10,
+      'garrafa-termica': 12,
+      'guarda-chuva': 15
+    };
+
+    for (const [id, preco] of Object.entries(precos)) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['loja'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.price, preco, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.deepEqual(items.find((one) => one.id === 'esparadrapo').effect, { trigger: 'sala-limpa', emptyHeartBonus: 2, cleanRoomHeal: 1 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('loja')).length, 7);
+  });
+
+  test('a leva da Adega e do Palco (2026-12-01) chega com o efeito em objeto, a sala certa e sem preço (7 na Adega com o Elixir, 6 no Palco)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const adega = ['saca-rolhas', 'espumante', 'barril', 'gorgonzola', 'ampulheta', 'lanterna'];
+    const palco = ['megafone', 'pandeiro', 'sapato-de-sapateado', 'guitarra', 'globo-de-espelho'];
+
+    for (const [sala, ids] of [['adega', adega], ['palco', palco]]) {
+      for (const id of ids) {
+        const item = items.find((one) => one.id === id);
+        assert.ok(item, id);
+        assert.deepEqual(item.roomTypes, [sala], id);
+        assert.equal(typeof item.effect, 'object', id);
+        assert.equal(item.price, null, id);
+        assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+      }
+    }
+    assert.deepEqual(items.find((one) => one.id === 'barril').effect, { trigger: 'golpe', rollDistance: 220, rollMs: 300, rollDamageMultiplier: 1.2 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('adega')).length, 7);
+    assert.equal(items.filter((one) => one.roomTypes.includes('palco')).length, 6);
   });
 
   test('item: campos em camelCase, efeito e salas já como objeto e lista', async () => {
