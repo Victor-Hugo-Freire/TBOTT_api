@@ -128,26 +128,46 @@ describe('migrações e seed', () => {
     const enemies = await db.query('select count(*)::int as total from public.enemies', []);
     const bosses = await db.query('select count(*)::int as total from public.bosses', []);
 
-    assert.equal(items.rows[0].total, 12);
+    assert.equal(items.rows[0].total, 60);
     assert.equal(enemies.rows[0].total, 10);
     assert.equal(bosses.rows[0].total, 8);
   });
 
+  test('o seed apaga os itens que mudaram de id (Tiramisu e Palitos de Pão), sem apagar os de agora', async () => {
+    const insertOld = (id, name) =>
+      db.query(
+        `insert into public.items (id, name, description, type, rarity, effect, room_types, price, sprite_path, icon_path)
+         values ($1, $2, 'item antigo', 'passivo', 'comum', '{}', '["tesouro"]', null, '/antigo.png', '/antigo-icone.png')`,
+        [id, name]
+      );
+    await insertOld('tiramisu', 'Tiramisu');
+    await insertOld('palitos-de-pao', 'Palitos de Pão');
+
+    await runSeeds(db);
+
+    const old = await db.query("select id from public.items where id in ('tiramisu', 'palitos-de-pao')", []);
+    const renamed = await db.query("select id from public.items where id in ('achocolatado', 'estalinhos') order by id", []);
+    const total = await db.query('select count(*)::int as total from public.items', []);
+    assert.deepEqual(old.rows, []);
+    assert.deepEqual(renamed.rows.map((row) => row.id), ['achocolatado', 'estalinhos']);
+    assert.equal(total.rows[0].total, 60);
+  });
+
   test('o seed restaura um número do catálogo alterado à mão (rebalancear é mudar o seed)', async () => {
     await db.query("update public.enemies set health = 999 where id = 'moka-scudiera'", []);
-    await db.query("update public.items set sprite_path = '/outro.png' where id = 'tiramisu'", []);
+    await db.query("update public.items set sprite_path = '/outro.png' where id = 'achocolatado'", []);
 
     await runSeeds(db);
 
     const enemy = await db.query("select health from public.enemies where id = 'moka-scudiera'", []);
-    const item = await db.query("select sprite_path from public.items where id = 'tiramisu'", []);
+    const item = await db.query("select sprite_path from public.items where id = 'achocolatado'", []);
     assert.equal(enemy.rows[0].health, 12);
-    assert.equal(item.rows[0].sprite_path, '/sprites/items/tiramisu/tiramisu.png');
+    assert.equal(item.rows[0].sprite_path, '/sprites/items/achocolatado/achocolatado.png');
   });
 
   test('o banco rejeita dados fora do formato no catálogo do jogo', async () => {
     await assert.rejects(
-      db.query("update public.items set rarity = 'lendario' where id = 'tiramisu'", []),
+      db.query("update public.items set rarity = 'lendario' where id = 'achocolatado'", []),
       hasCode(CHECK_VIOLATION)
     );
     await assert.rejects(
@@ -415,12 +435,12 @@ describe('segurança (RLS e privilégios pela Data API)', () => {
       const enemies = await db.query('select id from public.enemies', []);
       const bosses = await db.query('select id from public.bosses', []);
 
-      assert.equal(items.rows.length, 12);
+      assert.equal(items.rows.length, 60);
       assert.equal(enemies.rows.length, 10);
       assert.equal(bosses.rows.length, 8);
 
       await assert.rejects(
-        db.query("update public.items set price = 1 where id = 'tiramisu'", []),
+        db.query("update public.items set price = 1 where id = 'achocolatado'", []),
         hasCode(INSUFFICIENT_PRIVILEGE)
       );
       await assert.rejects(

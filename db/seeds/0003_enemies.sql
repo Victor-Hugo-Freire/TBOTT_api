@@ -9,7 +9,7 @@
 --               tira 3 (vida 9 = 3 golpes). O TBOTT_web ainda não tem dano de golpe: quando o
 --               combate existir, deve usar esse valor (ou a vida daqui muda junto).
 --   damage    = meios corações (1 = meio coração, 2 = um coração; o Tung Tung tem 6).
---   speed     = unidades da sala por segundo (o Tung Tung anda a 260).
+--   speed     = unidades da sala por segundo (o Tung Tung anda a 330).
 --   min_floor = primeiro andar em que o inimigo pode aparecer.
 -- Os números são a primeira proposta de balanceamento: nenhum inimigo existe no jogo ainda.
 -- O Pinguino tem 3 golpes de vida porque o sprite mostra 3 bolas de sorvete.

@@ -83,26 +83,153 @@ describe('GET /api/catalog', () => {
 
     assert.equal(response.status, 200);
     assert.deepEqual(Object.keys(catalog).sort(), ['bosses', 'enemies', 'items']);
-    assert.equal(catalog.items.length, 12);
+    assert.equal(catalog.items.length, 60);
+    assert.deepEqual(catalog.items.filter((item) => ['tiramisu', 'palitos-de-pao'].includes(item.id)), [], 'os ids antigos não existem mais');
     assert.equal(catalog.enemies.length, 10);
     assert.equal(catalog.bosses.length, 8);
   });
 
+  test('a leva do Tesouro (2026-11-28) chega com o efeito em objeto e a sala certa', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const novos = ['bambole', 'estilingue', 'tenis-de-mola', 'marmita', 'macarrao-de-piscina', 'dicionario', 'lupa'];
+
+    for (const id of novos) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['tesouro'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.price, null, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.deepEqual(items.find((one) => one.id === 'marmita').effect, { trigger: 'pegar', maxHealthBonus: 2, healFull: true });
+    assert.equal(items.filter((one) => one.roomTypes.includes('tesouro')).length, 12);
+  });
+
+  test('a leva do Chefe (2026-11-28) chega com o efeito em objeto e a sala certa (7 itens com o Rolo de Bronze)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const novos = ['retrovisor', 'bumerangue-de-banana', 'colher-de-pau', 'sapatilha-de-ponta', 'coco-do-patapim', 'capuz-do-assassino'];
+
+    for (const id of novos) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['chefe'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.price, null, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.deepEqual(items.find((one) => one.id === 'colher-de-pau').effect, { trigger: 'golpe-acerta', markMs: 2000, markedExtraDamage: 2 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('chefe')).length, 7);
+  });
+
+  test('a leva do God (2026-12-01) chega com o efeito em objeto e a sala certa (8 itens com o Caldo da Mamãe)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const novos = ['asas-de-querubim', 'aureola', 'pao-bento', 'sino', 'pomba-da-paz', 'estrela-guia', 'vitral'];
+
+    for (const id of novos) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['god'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.price, null, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.deepEqual(items.find((one) => one.id === 'asas-de-querubim').effect, { trigger: 'golpe', flying: true, everySwings: 4, featherDamage: 3 });
+    assert.deepEqual(items.find((one) => one.id === 'pao-bento').effect, { trigger: 'pegar', maxHealthBonus: 2, healFull: true, bossRoomHeal: 2 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('god')).length, 8);
+  });
+
+  test('a leva da Loja (2026-12-01) chega com preço, efeito em objeto e a sala certa (7 itens com o Achocolatado)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const precos = {
+      'seringa-de-trembolona': 15,
+      'ima-de-geladeira': 10,
+      cofrinho: 12,
+      esparadrapo: 10,
+      'garrafa-termica': 12,
+      'guarda-chuva': 15
+    };
+
+    for (const [id, preco] of Object.entries(precos)) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['loja'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.price, preco, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.deepEqual(items.find((one) => one.id === 'esparadrapo').effect, { trigger: 'sala-limpa', emptyHeartBonus: 2, cleanRoomHeal: 1 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('loja')).length, 7);
+  });
+
+  test('a leva da Adega e do Palco (2026-12-01) chega com o efeito em objeto, a sala certa e sem preço (7 na Adega com o Elixir, 6 no Palco)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const adega = ['saca-rolhas', 'espumante', 'barril', 'gorgonzola', 'ampulheta', 'lanterna'];
+    const palco = ['megafone', 'pandeiro', 'sapato-de-sapateado', 'guitarra', 'globo-de-espelho'];
+
+    for (const [sala, ids] of [['adega', adega], ['palco', palco]]) {
+      for (const id of ids) {
+        const item = items.find((one) => one.id === id);
+        assert.ok(item, id);
+        assert.deepEqual(item.roomTypes, [sala], id);
+        assert.equal(typeof item.effect, 'object', id);
+        assert.equal(item.price, null, id);
+        assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+      }
+    }
+    assert.deepEqual(items.find((one) => one.id === 'barril').effect, { trigger: 'golpe', rollDistance: 220, rollMs: 300, rollDamageMultiplier: 1.2 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('adega')).length, 7);
+    assert.equal(items.filter((one) => one.roomTypes.includes('palco')).length, 6);
+  });
+
+  test('a leva do Pacto (2026-12-01) chega com o efeito em objeto, a sala certa e o custo de 1 coração (11 itens com o Dente de Tubarão)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const novos = ['bastao-cravado', 'olho-do-tralalero', 'agulha-e-linha', 'taco-de-vidro', 'asas-do-bombardiro',
+      'vela-preta', 'coroa-de-espinhos', 'meia-fedida', 'gato-preto', 'arpao'];
+
+    for (const id of novos) {
+      const item = items.find((one) => one.id === id);
+      assert.ok(item, id);
+      assert.deepEqual(item.roomTypes, ['pacto'], id);
+      assert.equal(typeof item.effect, 'object', id);
+      assert.equal(item.effect.maxHealthCost, 2, `${id} custa 1 coração de vida máxima`);
+      assert.equal(item.price, null, id);
+      assert.equal(item.spritePath, `/sprites/items/${id}/${id}.png`, id);
+    }
+    assert.equal(items.find((one) => one.id === 'asas-do-bombardiro').effect.flying, true);
+    assert.deepEqual(items.find((one) => one.id === 'arpao').effect, { trigger: 'golpe', thrustReach: 2.2, thrustWidth: 0.5, damageBonus: 0.5, maxHealthCost: 2 });
+    assert.equal(items.filter((one) => one.roomTypes.includes('pacto')).length, 11);
+  });
+
+  test('a leva do Fliperama (2026-12-01): o Dado chega com os números das faces, a sala certa e sem preço (2 itens com o Chifre da Sorte)', async () => {
+    const { items } = await (await getCatalog(cookies)).json();
+    const dado = items.find((one) => one.id === 'dado');
+
+    assert.ok(dado);
+    assert.deepEqual(dado.roomTypes, ['fliperama']);
+    assert.equal(dado.price, null);
+    assert.equal(dado.spritePath, '/sprites/items/dado/dado.png');
+    assert.deepEqual(dado.effect, {
+      trigger: 'entrar-em-sala', damageBonus: 1, attackSpeedBonus: 0.3, speedMultiplier: 1.25,
+      damageRolls: [3, 6], attackSpeedRolls: [4, 6], speedRolls: [5, 6],
+    });
+    assert.equal(items.filter((one) => one.roomTypes.includes('fliperama')).length, 2);
+  });
+
   test('item: campos em camelCase, efeito e salas já como objeto e lista', async () => {
     const { items } = await (await getCatalog(cookies)).json();
-    const tiramisu = items.find((item) => item.id === 'tiramisu');
+    const achocolatado = items.find((item) => item.id === 'achocolatado');
 
-    assert.deepEqual(tiramisu, {
-      id: 'tiramisu',
-      name: 'Tiramisu',
+    assert.deepEqual(achocolatado, {
+      id: 'achocolatado',
+      name: 'Achocolatado',
       description: 'Cada golpe que acerta deixa o golpe e o passo mais rápidos por alguns segundos.',
       type: 'passivo',
       rarity: 'incomum',
       effect: { trigger: 'golpe-acerta', attackSpeedBonus: 0.25, moveSpeedMultiplier: 1.2, bonusDurationMs: 2000 },
       roomTypes: ['loja'],
       price: 15,
-      spritePath: '/sprites/items/tiramisu/tiramisu.png',
-      iconPath: '/sprites/items/tiramisu/tiramisu-icone.png'
+      spritePath: '/sprites/items/achocolatado/achocolatado.png',
+      iconPath: '/sprites/items/achocolatado/achocolatado-icone.png'
     });
   });
 
