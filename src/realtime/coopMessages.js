@@ -27,7 +27,7 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
     state: gameText,
     floor: gameText.nullable().optional(),
     fixed: gameText.nullable().optional(),
-    // Último seq de game:input que o host recebeu do convidado: o convidado mede o ping com ele
+    // Último seq de game:input que o host recebeu do convidado
     ack: z.number().int().min(0).optional(),
     events: z.array(z.unknown()).max(500).optional()
   }),
@@ -36,10 +36,7 @@ export const clientMessageSchema = z.discriminatedUnion('t', [
     t: z.literal('game:input'),
     seq: z.number().int().min(0),
     movement: z.object({ x: z.number().min(-1).max(1), y: z.number().min(-1).max(1) }),
-    attackDirection: z.enum(['up', 'down', 'left', 'right']).nullable(),
-    // Ferramenta de teste do F3 (item, recompensa, alvo de treino): o servidor só repassa; quem decide é o host, que só a
-    // obedece em desenvolvimento (TBOTT_web, COOP_TEST_TOOLS)
-    debug: z.enum(['item', 'reward', 'training', 'training-off']).optional()
+    attackDirection: z.enum(['up', 'down', 'left', 'right']).nullable()
   }),
   z.object({ t: z.literal('game:end'), result: z.enum(['victory', 'defeat']), elapsedMs: elapsed }),
   z.object({ t: z.literal('room:leave') })

@@ -259,7 +259,7 @@ describe('GET /api/catalog', () => {
       id: 'bombardiro-crocodilo',
       name: 'Bombardiro Crocodilo',
       description: 'Marca o chão e bombardeia; pousa para abastecer.',
-      health: 90,
+      health: 200,
       damage: 1,
       attacks: [{ id: 'atacando', name: 'Bombardeio', damage: 2 }],
       minFloor: 3,
