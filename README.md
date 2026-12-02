@@ -81,13 +81,13 @@ Os dados ficam nos seeds `db/seeds/0002_items.sql`, `0003_enemies.sql` e `0004_b
 
 Unidades:
 
-- **vida (`health`):** pontos. O valor de referência deste catálogo é o golpe básico do bastão tirar 3, então vida 9 são 3 golpes. O TBOTT_web ainda não tem dano de golpe;
+- **vida (`health`):** pontos. O valor de referência deste catálogo é o golpe básico do bastão tirar 3, então vida 9 são 3 golpes. A vida é a do andar 1: o TBOTT_web soma a escala por andar (inimigos comuns e chefes);
 - **dano (`damage`):** meios corações, como no TBOTT_web (1 = meio coração, 2 = um coração; o Tung Tung tem 6);
 - **velocidade (`speed`):** unidades da sala por segundo, como no TBOTT_web (o Tung Tung anda a 330).
 
 Como mudar, sempre terminando com `npm run db:seed`:
 
-- **Rebalancear:** troque o número no seed.
+- **Rebalancear:** troque o número no seed. Num banco que já está em uso, crie também uma migração nova com o mesmo número (como a `0008_rebalance_catalog.sql`) e um teste que confira que os dois batem (`tests/rebalance-migration.test.js`).
 - **Item novo:** acrescente uma linha em `0002_items.sql` (os sprites entram no TBOTT_web).
 - **Trocar uma imagem:** um arquivo novo com o mesmo nome não muda nada aqui; com outro nome ou pasta, troque o caminho no seed.
 - **Comportamento ou tipo de sala novo:** são texto livre, sem migração. O TBOTT_web precisa ter o código correspondente.
@@ -95,7 +95,7 @@ Como mudar, sempre terminando com `npm run db:seed`:
 
 Os testes conferem as quantidades (60 itens, 10 inimigos e 8 chefes) e alguns valores: ao mudar o seed, atualize também `tests/database.test.js` e `tests/game-catalog.http.test.js`.
 
-Os números atuais são a primeira proposta de balanceamento. Garfo e grão de café não estão no banco: são contados no progresso da run.
+Os números atuais são os da revisão de balanceamento de 2026-12-01 (migração 0008; o motivo de cada número está em `TBOTT_web/docs/revisao-balanceamento.md`). Para aplicar num banco já existente: `npm run db:migrate` (e depois `npm run db:seed`, que grava os mesmos números). Garfo e grão de café não estão no banco: são contados no progresso da run.
 
 ## Endpoints
 
@@ -302,8 +302,8 @@ Todas as mensagens são JSON com o campo `t`. O servidor **nunca** aceita id de 
 | `lobby:pick`       | qualquer jogador      | `characterId` (conferido no banco: o personagem precisa estar liberado)                      |
 | `lobby:start`      | host                  | nenhum (exige os dois conectados e com personagem)                                           |
 | `game:init`        | host                  | `fixed`, `floor`, `state` (textos), `elapsedMs`                                              |
-| `game:state`       | host                  | `tick`, `elapsedMs`, `state`, `floor?`, `fixed?`, `ack?` (último `seq` de `game:input` recebido: mede o ping), `events?` |
-| `game:input`       | convidado             | `seq`, `movement { x, y }` (-1 a 1), `attackDirection` (`up`, `down`, `left`, `right`, `null`), `debug?` (`item`, `reward`, `training`, `training-off`: ferramentas de teste do F3; o host só as obedece em desenvolvimento) |
+| `game:state`       | host                  | `tick`, `elapsedMs`, `state`, `floor?`, `fixed?`, `ack?` (último `seq` de `game:input` recebido), `events?` |
+| `game:input`       | convidado             | `seq`, `movement { x, y }` (-1 a 1), `attackDirection` (`up`, `down`, `left`, `right`, `null`) |
 | `game:end`         | host                  | `result` (`victory` ou `defeat`), `elapsedMs`                                                |
 | `room:leave`       | qualquer jogador      | nenhum                                                                                       |
 | `room:update`      | servidor → todos      | `room { code, state, maxPlayers, hostSlot, you { slot, isHost }, members [{ slot, username, characterId, isHost, connected }] }` |

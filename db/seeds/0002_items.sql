@@ -58,7 +58,7 @@ values
     'parmesao-curado', 'Parmesão Curado',
     'Todo golpe solta três lascas de queijo, que voam até acertar um inimigo, um obstáculo ou a parede.',
     'passivo', 'comum',
-    '{"trigger": "golpe", "shards": 3, "shardDamage": 1}',
+    '{"trigger": "golpe", "shards": 3, "shardDamage": 0.35}',
     '["tesouro"]', null,
     '/sprites/items/parmesao-curado/parmesao-curado.png', '/sprites/items/parmesao-curado/parmesao-curado-icone.png'
   ),
@@ -258,7 +258,7 @@ values
     'aureola', 'Auréola',
     'Duas esferas de luz giram em volta do Tung, bloqueiam tiros dos inimigos e queimam quem encosta.',
     'passivo', 'incomum',
-    '{"trigger": "passivo", "haloRadius": 70, "haloOrbs": 2, "haloDamage": 1, "haloTickMs": 500}',
+    '{"trigger": "passivo", "haloRadius": 70, "haloOrbs": 2, "haloDamage": 1.5, "haloTickMs": 500}',
     '["god"]', null,
     '/sprites/items/aureola/aureola.png', '/sprites/items/aureola/aureola-icone.png'
   ),
@@ -282,7 +282,7 @@ values
     'pomba-da-paz', 'Pomba da Paz',
     'Uma pomba voa até o inimigo mais perto e o bica de tempos em tempos; sem inimigo por perto, ela volta para o lado do Tung.',
     'passivo', 'incomum',
-    '{"trigger": "passivo", "doveRange": 250, "doveDamage": 2, "doveEveryMs": 1600}',
+    '{"trigger": "passivo", "doveRange": 250, "doveDamage": 3, "doveEveryMs": 1600}',
     '["god"]', null,
     '/sprites/items/pomba-da-paz/pomba-da-paz.png', '/sprites/items/pomba-da-paz/pomba-da-paz-icone.png'
   ),
@@ -290,7 +290,7 @@ values
     'estrela-guia', 'Estrela-Guia',
     'A cada terceiro golpe, uma estrela teleguiada vai atrás do inimigo mais perto.',
     'passivo', 'incomum',
-    '{"trigger": "terceiro-golpe", "everySwings": 3, "starDamage": 2.5}',
+    '{"trigger": "terceiro-golpe", "everySwings": 3, "starDamage": 4}',
     '["god"]', null,
     '/sprites/items/estrela-guia/estrela-guia.png', '/sprites/items/estrela-guia/estrela-guia-icone.png'
   ),
@@ -354,7 +354,7 @@ values
     'saca-rolhas', 'Saca-Rolhas',
     'Cada golpe no mesmo inimigo faz ele levar mais dano nos golpes seguintes, até um limite.',
     'passivo', 'incomum',
-    '{"trigger": "golpe-acerta", "corkBonusPerHit": 0.5, "corkMaxBonus": 1.5}',
+    '{"trigger": "golpe-acerta", "corkBonusPerHit": 0.35, "corkMaxBonus": 1.05}',
     '["adega"]', null,
     '/sprites/items/saca-rolhas/saca-rolhas.png', '/sprites/items/saca-rolhas/saca-rolhas-icone.png'
   ),
@@ -426,7 +426,7 @@ values
     'guitarra', 'Guitarra',
     'Segurar a seta carrega um acorde. Ao soltar, ele atinge um cone à frente com muito dano.',
     'passivo', 'incomum',
-    '{"trigger": "segurar-seta", "chargeMaxMs": 1000, "chordRange": 300, "chordDamageMultiplier": 3}',
+    '{"trigger": "segurar-seta", "chargeMaxMs": 1000, "chordRange": 300, "chordDamageMultiplier": 2}',
     '["palco"]', null,
     '/sprites/items/guitarra/guitarra.png', '/sprites/items/guitarra/guitarra-icone.png'
   ),

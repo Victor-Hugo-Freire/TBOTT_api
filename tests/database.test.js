@@ -536,10 +536,11 @@ describe('proteção de schema_migrations em um banco já existente', () => {
       '0004_protect_schema_migrations',
       '0005_create_player_progress',
       '0006_create_game_catalog',
-      '0007_create_character_unlocks'
+      '0007_create_character_unlocks',
+      '0008_rebalance_catalog'
     ]);
     assert.deepEqual(historyAfter.rows.slice(0, 3), historyBefore.rows);
-    assert.equal(historyAfter.rows.length, 7);
+    assert.equal(historyAfter.rows.length, 8);
     assert.equal(await countNonOwnerPrivileges(oldDb), 0);
   });
 
